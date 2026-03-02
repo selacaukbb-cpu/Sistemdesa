@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sistem Desa</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Arial; padding: 30px; }
+    .hidden { display:none; }
+    input { padding:8px; margin:5px 0; }
+    button { padding:8px 15px; cursor:pointer; }
+    .box { border:1px solid #ddd; padding:20px; margin-top:20px; }
+  </style>
+</head>
+<body>
+
+<h1>Sistem Informasi Desa</h1>
+
+<div id="loginBox" class="box">
+  <h2>Login Admin</h2>
+  <input type="email" id="email" placeholder="Email"><br>
+  <input type="password" id="password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+</div>
+
+<div id="dashboard" class="hidden box">
+  <h2>Dashboard Statistik</h2>
+  <p>Total Penduduk: <b id="total"></b></p>
+  <p>Laki-laki: <b id="laki"></b></p>
+  <p>Perempuan: <b id="perempuan"></b></p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="box">
+  <h2>Statistik Publik</h2>
+  <p>Total Penduduk: <b id="ptotal"></b></p>
+  <p>Laki-laki: <b id="plaki"></b></p>
+  <p>Perempuan: <b id="pperempuan"></b></p>
+</div>
+
+<script>
+const supabase = window.supabase.createClient(
+  "https://ehbjnvwdelolrsicngxn.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoYmpudndkZWxvbHJzaWNuZ3huIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MDAyOTEsImV4cCI6MjA4Nzk3NjI5MX0.9IjWH_5SmDECtzTnw2Dj-WZ6QdbO5syFGM4OxeQUbOE"
+);
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert("Login gagal");
+  } else {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    loadAdminStats();
+  }
+}
+
+async function logout() {
+  await supabase.auth.signOut();
+  location.reload();
+}
+
+async function loadAdminStats() {
+  const { data } = await supabase.from("statistik_penduduk").select("*").single();
+  document.getElementById("total").innerText = data.total_penduduk;
+  document.getElementById("laki").innerText = data.laki_laki;
+  document.getElementById("perempuan").innerText = data.perempuan;
+}
+
+async function loadPublicStats() {
+  const { data } = await supabase.from("statistik_penduduk").select("*").single();
+  document.getElementById("ptotal").innerText = data.total_penduduk;
+  document.getElementById("plaki").innerText = data.laki_laki;
+  document.getElementById("pperempuan").innerText = data.perempuan;
+}
+
+loadPublicStats();
+</script>
+
+</body>
+</html>
